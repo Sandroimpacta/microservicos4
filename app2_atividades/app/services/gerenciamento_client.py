@@ -1,30 +1,44 @@
-# atividades/app/services/gerenciamento_client.py
+# 🧠 1️⃣ Serviço de Validação – APP2 (Atividades)
+
+# 📁 app2_atividades/app/services/gerenciamento_client.py
 
 import requests
 
-class GerenciamentoClient:
-    BASE_URL = "http://localhost:5000"  # endpoint do APP1 (Gerenciamento)
+GERENCIAMENTO_URL = "http://gerenciamento:5000"  # nome do serviço no docker-compose
 
-    @staticmethod
-    def turma_exists(turma_id):
-        try:
-            r = requests.get(f"{GerenciamentoClient.BASE_URL}/turmas/{turma_id}", timeout=2)
-            return r.status_code == 200
-        except requests.RequestException:
-            return False
+def get_aluno_by_id(aluno_id):
+    """
+    Valida se um aluno existe no microserviço de Gerenciamento.
+    """
+    try:
+        response = requests.get(f"{GERENCIAMENTO_URL}/alunos/{aluno_id}", timeout=5)
+        response.raise_for_status()
+        return response.json(), 200
 
-    @staticmethod
-    def professor_exists(professor_id):
-        try:
-            r = requests.get(f"{GerenciamentoClient.BASE_URL}/professores/{professor_id}", timeout=2)
-            return r.status_code == 200
-        except requests.RequestException:
-            return False
+    except requests.exceptions.Timeout:
+        return {"erro": "Serviço de gerenciamento demorou para responder."}, 504
+    except requests.exceptions.ConnectionError:
+        return {"erro": "Falha ao conectar ao serviço de gerenciamento."}, 503
+    except requests.exceptions.HTTPError:
+        return {"erro": f"Aluno não encontrado (HTTP {response.status_code})."}, response.status_code
+    except Exception as e:
+        return {"erro": f"Erro inesperado: {str(e)}"}, 500
 
-    @staticmethod
-    def aluno_exists(aluno_id):
-        try:
-            r = requests.get(f"{GerenciamentoClient.BASE_URL}/alunos/{aluno_id}", timeout=2)
-            return r.status_code == 200
-        except requests.RequestException:
-            return False
+
+def get_professor_by_id(professor_id):
+    """
+    Valida se um professor existe no microserviço de Gerenciamento.
+    """
+    try:
+        response = requests.get(f"{GERENCIAMENTO_URL}/professores/{professor_id}", timeout=5)
+        response.raise_for_status()
+        return response.json(), 200
+
+    except requests.exceptions.Timeout:
+        return {"erro": "Serviço de gerenciamento demorou para responder."}, 504
+    except requests.exceptions.ConnectionError:
+        return {"erro": "Falha ao conectar ao serviço de gerenciamento."}, 503
+    except requests.exceptions.HTTPError:
+        return {"erro": f"Professor não encontrado (HTTP {response.status_code})."}, response.status_code
+    except Exception as e:
+        return {"erro": f"Erro inesperado: {str(e)}"}, 500
